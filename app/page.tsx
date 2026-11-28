@@ -28,7 +28,6 @@ const emptyTrade = { instrument:"XAUUSD",direction:"buy" as const,setup:"SMC + T
 export default function Home() {
   const [session,setSession] = useState<any>(null);
   const [authReady,setAuthReady] = useState(false);
-  const [authMode,setAuthMode] = useState<"login"|"signup">("login");
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
   const [authError,setAuthError] = useState("");
@@ -81,11 +80,8 @@ export default function Home() {
   async function authenticate(e:FormEvent) {
     e.preventDefault();setAuthError("");setSaving(true);
     try {
-      const result=authMode==="login"
-        ? await supabase.auth.signInWithPassword({email:email.trim(),password})
-        : await supabase.auth.signUp({email:email.trim(),password});
-      if(result.error) throw result.error;
-      if(authMode==="signup"&&!result.data.session) setAuthError("Check your email to confirm your account, then sign in.");
+      const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
+      if(error) throw error;
     } catch(e:any){setAuthError(e?.message||"Authentication failed.");}
     finally{setSaving(false);}
   }
@@ -160,7 +156,7 @@ export default function Home() {
   },[closed]);
 
   if(!authReady)return <div className="loading-screen"><div className="loader-mark"><Activity size={20}/></div><span>INITIALIZING PRIVATE JOURNAL</span></div>;
-  if(!session)return <main className="auth-screen"><div className="auth-art"><div className="auth-orbit orbit-a"/><div className="auth-orbit orbit-b"/><div className="auth-grid"/><div className="auth-brand"><div className="brand-icon"><Activity size={21}/></div><span>EDGE<span className="brand-dot">.</span>LOG</span></div><div className="auth-copy"><span className="eyebrow">PERSONAL TRADING INTELLIGENCE</span><h1>Trade with<br/><em>intention.</em></h1><p>A private workspace for disciplined execution, clean records, and measurable progress.</p><div className="auth-proof"><ShieldCheck size={15}/> PRIVATE BY DESIGN <span/> ENCRYPTED SESSION</div></div><div className="auth-watermark">01 / EXECUTION</div></div><div className="auth-panel"><div className="auth-panel-top"><span className="eyebrow">SECURE ACCESS</span><LockKeyhole size={18}/></div><h2>{authMode==="login"?"Welcome back.":"Create your private account."}</h2><p>{authMode==="login"?"Sign in to open your trading workspace.":"Your account will be the only account allowed to use this journal."}</p><form onSubmit={authenticate} className="auth-form"><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" required autoComplete="email"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" minLength={8} required autoComplete={authMode==="login"?"current-password":"new-password"}/></label>{authError&&<div className="inline-error">{authError}</div>}<button className="primary-btn wide" disabled={saving}>{saving?"PLEASE WAIT":authMode==="login"?"SIGN IN":"CREATE ACCOUNT"}<ArrowUpRight size={15}/></button></form><div className="auth-switch">{authMode==="login"?"New here?":"Already registered?"}<button onClick={()=>{setAuthMode(authMode==="login"?"signup":"login");setAuthError("");}}>{authMode==="login"?"Create account":"Sign in"}</button></div><div className="auth-foot"><ShieldCheck size={13}/> Your trading data is private to your account.</div></div></main>;
+  if(!session)return <main className="auth-screen"><div className="auth-art"><div className="auth-orbit orbit-a"/><div className="auth-orbit orbit-b"/><div className="auth-grid"/><div className="auth-brand"><div className="brand-icon"><Activity size={21}/></div><span>EDGE<span className="brand-dot">.</span>LOG</span></div><div className="auth-copy"><span className="eyebrow">PERSONAL TRADING INTELLIGENCE</span><h1>Trade with<br/><em>intention.</em></h1><p>A private workspace for disciplined execution, clean records, and measurable progress.</p><div className="auth-proof"><ShieldCheck size={15}/> PRIVATE BY DESIGN <span/> ENCRYPTED SESSION</div></div><div className="auth-watermark">01 / EXECUTION</div></div><div className="auth-panel"><div className="auth-panel-top"><span className="eyebrow">SECURE ACCESS</span><LockKeyhole size={18}/></div><h2>Welcome back.</h2><p>Sign in to open your trading workspace.</p><form onSubmit={authenticate} className="auth-form"><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" required autoComplete="email"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" required autoComplete="current-password"/></label>{authError&&<div className="inline-error">{authError}</div>}<button className="primary-btn wide" disabled={saving}>{saving?"PLEASE WAIT":"SIGN IN"}<ArrowUpRight size={15}/></button></form><div className="auth-foot"><ShieldCheck size={13}/> Your trading data is private to your account.</div></div></main>;
 
   const navItems:[Tab,string,any][]=[["overview","Overview",LayoutDashboard],["journal","Trade journal",Activity],["accounts","Accounts",Wallet],["analytics","Analytics",BarChart3],["settings","Settings",Settings2]];
   return <div className="app-shell">
